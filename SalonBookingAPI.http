@@ -4,3 +4,13 @@ GET {{SalonBookingAPI_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+POST {{SalonBookingAPI_HostAddress}}/customers/
+Content-Type: application/json
+
+{
+  "customerName": "",
+  "email": "a@b.com",
+  "phoneNumber": "123",
+  "address": "test"
+}
+###

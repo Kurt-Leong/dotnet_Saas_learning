@@ -122,6 +122,7 @@ Use this protocol for all learning sessions in this repo.
 	- `Do this:` 2-5 concrete actions
 	- `Success check:` how user knows the step is done
 	- `If stuck:` one hint
+	- `Simple example:` include one beginner-friendly mini example for that step
 
 5. Progress tracking rules:
 	- Maintain current `day` and `step` in session context.
