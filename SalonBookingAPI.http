@@ -3,6 +3,14 @@
 GET {{SalonBookingAPI_HostAddress}}/weatherforecast/
 Accept: application/json
 
+### {{SalonBookingAPI_HostAddress}}/customers/1
+GET {{SalonBookingAPI_HostAddress}}/customers/
+Accept: application/json
+
+### {{SalonBookingAPI_HostAddress}}/customers/1
+GET {{SalonBookingAPI_HostAddress}}/customers/10
+
+
 ###
 POST {{SalonBookingAPI_HostAddress}}/customers/
 Content-Type: application/json

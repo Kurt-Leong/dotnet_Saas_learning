@@ -79,3 +79,7 @@
 1. Local learning speed: HTTP is okay.
 2. Security practice: prefer HTTPS profile.
 3. If redirect warning appears, check `Properties/launchSettings.json` first.
+
+### Day 2 Reflection
+- What worked: Testing the API from `SalonBookingAPI.http`, building the project, and routing for `/customers` and `/customers/{id}` all felt good.
+- What was confusing: I am still confused about constructor usage and DTO stuff.

@@ -98,6 +98,15 @@ app.MapPost("/customers", (CreateCustomerDto dto) =>
     return Results.Created($"/customers/{customer.Id}", customer);
 }).WithName("CreateCustomer");
 
+app.MapGet("/customers/{id}",(int id)=>
+{
+    var customer = customers.FirstOrDefault(c => c.Id == id);
+    if (customer == null)
+    {
+        return Results.NotFound();
+    }
+    return Results.Ok(customer);
+}).WithName("GetCustomerById");
 
 app.Run();
 
