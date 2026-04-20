@@ -4,33 +4,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDbContext<SalonBookingDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-List<Customer> customers = new()
-{
-    new Customer
-    {
-        Id = 1,
-        CustomerName = "John Doe",
-        Email = "john.doe@example.com",
-        PhoneNumber = "123-456-7890",
-        Address = "123 Main St, Anytown, USA"       
-    },
-    new Customer
-    {
-        Id = 2,
-        CustomerName = "Jane Smith",
-        Email = "jane.smith@example.com",
-        PhoneNumber = "987-654-3210",
-        Address = "456 Elm St, Othertown, USA"
-    },
-    new Customer
-    {
-        Id = 3,
-        CustomerName = "Alice Johnson",
-        Email = "alice.johnson@example.com",
-        PhoneNumber = "555-123-4567",
-        Address = "789 Oak St, Sometown, USA"
-    },
-};
    
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -66,12 +39,10 @@ app.MapGet("/weatherforecast", () =>
 .WithName("GetWeatherForecast");
 
 
-app.MapGet("/customers", () =>
-{
-    return customers;
-}).WithName("GetCustomers");
+app.MapGet("/customers", async (SalonBookingDbContext db) => await db.Customers.ToListAsync()).WithName("GetAllCustomers");
 
-app.MapPost("/customers", (CreateCustomerDto dto) =>
+
+app.MapPost("/customers",  async (CreateCustomerDto dto, SalonBookingDbContext db) =>
 {
     // add validation CustomerName, Email, PhoneNumber, Address are not empty
         if (string.IsNullOrWhiteSpace(dto.CustomerName) ||
@@ -97,14 +68,14 @@ app.MapPost("/customers", (CreateCustomerDto dto) =>
         PhoneNumber = dto.PhoneNumber,
         Address = dto.Address
     };
-    customer.Id = customers.Count == 0 ? 1 : customers.Max(c => c.Id) + 1;
-    customers.Add(customer);
+    db.Customers.Add(customer);
+    await db.SaveChangesAsync();
     return Results.Created($"/customers/{customer.Id}", customer);
 }).WithName("CreateCustomer");
 
-app.MapGet("/customers/{id}",(int id)=>
+app.MapGet("/customers/{id}", async (int id, SalonBookingDbContext db) =>
 {
-    var customer = customers.FirstOrDefault(c => c.Id == id);
+    var customer = await db.Customers.FindAsync(id);
     if (customer == null)
     {
         return Results.NotFound();
@@ -118,6 +89,21 @@ app.MapGet("/debug/customer-count", async (SalonBookingDbContext db) =>
     var count = await db.Customers.CountAsync();
     return Results.Ok(new { customerCount = count });
 }).WithName("DebugCustomerCount");
+
+
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<SalonBookingDbContext>();
+    if (!await db.Customers.AnyAsync())
+    {
+        db.Customers.AddRange(
+            new Customer { CustomerName = "John Doe", Email = "john.doe@example.com", PhoneNumber = "123-456-7890", Address = "123 Main St" },
+            new Customer { CustomerName = "Jane Smith", Email = "jane.smith@example.com", PhoneNumber = "987-654-3210", Address = "456 Elm St" }
+        );
+        await db.SaveChangesAsync();
+    }
+}
 
 app.Run();
 
