@@ -16,9 +16,13 @@ POST {{SalonBookingAPI_HostAddress}}/customers/
 Content-Type: application/json
 
 {
-  "customerName": "",
+  "customerName": "kurt",
   "email": "a@b.com",
   "phoneNumber": "123",
   "address": "test"
 }
 ###
+
+###
+GET {{SalonBookingAPI_HostAddress}}/debug/customer-count
+Accept: application/json

@@ -1,5 +1,9 @@
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddDbContext<SalonBookingDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 List<Customer> customers = new()
 {
     new Customer
@@ -107,6 +111,13 @@ app.MapGet("/customers/{id}",(int id)=>
     }
     return Results.Ok(customer);
 }).WithName("GetCustomerById");
+
+
+app.MapGet("/debug/customer-count", async (SalonBookingDbContext db) =>
+{
+    var count = await db.Customers.CountAsync();
+    return Results.Ok(new { customerCount = count });
+}).WithName("DebugCustomerCount");
 
 app.Run();
 
